@@ -538,7 +538,7 @@ def course_import_olx_validation_is_enabled():
     """
     Check if course olx validation is enabled on course import.
     """
-    return settings.FEATURES.get('ENABLE_COURSE_OLX_VALIDATION', False)
+    return getattr(settings, 'ENABLE_COURSE_OLX_VALIDATION', False)
 
 
 # pylint: disable=invalid-name

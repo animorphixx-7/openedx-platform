@@ -721,7 +721,7 @@ urlpatterns += [
 ]
 
 # discussion forums live within courseware, so courseware must be enabled first
-if settings.FEATURES.get('ENABLE_DISCUSSION_SERVICE'):
+if getattr(settings, 'ENABLE_DISCUSSION_SERVICE', False):
     urlpatterns += [
         path(
             'api/discussion/',

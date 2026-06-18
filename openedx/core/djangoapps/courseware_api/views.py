@@ -291,14 +291,14 @@ class CoursewareMeta:
         """
         Django setting for the integrity signature feature.
         """
-        return settings.FEATURES.get('ENABLE_INTEGRITY_SIGNATURE', False)
+        return getattr(settings, 'ENABLE_INTEGRITY_SIGNATURE', False)
 
     @property
     def user_needs_integrity_signature(self):
         """
         Boolean describing whether the user needs to sign the integrity agreement for a course.
         """
-        if not settings.FEATURES.get('ENABLE_INTEGRITY_SIGNATURE'):
+        if not getattr(settings, 'ENABLE_INTEGRITY_SIGNATURE', False):
             return False
 
         integrity_signature_required = (

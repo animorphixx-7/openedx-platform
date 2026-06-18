@@ -20,6 +20,6 @@ class EnrollmentsConfig(AppConfig):
         """
         Connect handlers to fetch enrollments.
         """
-        if settings.FEATURES.get('ENABLE_SPECIAL_EXAMS'):
+        if getattr(settings, 'ENABLE_SPECIAL_EXAMS', False):
             from .services import EnrollmentsService
             set_runtime_service('enrollments', EnrollmentsService())

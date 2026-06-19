@@ -806,7 +806,7 @@ def user_post_save_callback(sender, **kwargs):
                 'education': profile.level_of_education_display,
                 'address': profile.mailing_address,
                 'gender': profile.gender_display,
-                'country': str(profile.country),
+                'country': str(profile.country) if profile.country else '',
                 'is_marketable': False
             }
             # .. pii: Many pieces of PII are sent to Segment here. Retired directly through Segment API call in Tubular.
@@ -1140,6 +1140,8 @@ class CourseAccessRole(models.Model):
 class CourseAccessRoleHistory(TimeStampedModel):
     """
     Stores the change history for CourseAccessRole objects.
+
+    .. no_pii:
     """
     ACTION_CHOICES = (
         ('created', 'Created'),
@@ -1783,6 +1785,13 @@ class AccountRecovery(models.Model):  # noqa: DJ008
 
 
 class AllowedAuthUser(TimeStampedModel):
+    """
+    Tracks which email addresses are allowed to log in with password on a given site.
+
+    .. pii: Contains email address.
+    .. pii_types: email_address
+    .. pii_retirement: local_api
+    """
     site = models.ForeignKey(Site, related_name='allowed_auth_users', on_delete=models.CASCADE)
     email = models.EmailField(
         help_text=_(

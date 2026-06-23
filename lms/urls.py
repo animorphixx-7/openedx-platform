@@ -682,7 +682,7 @@ urlpatterns += [
     ),
 ]
 
-if settings.FEATURES.get('ENABLE_TEAMS'):
+if getattr(settings, 'ENABLE_TEAMS', False):
     # Teams endpoints
     urlpatterns += [
         path(

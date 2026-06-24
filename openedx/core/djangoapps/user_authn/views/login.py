@@ -564,6 +564,7 @@ def login_user(request, api_version="v1"):  # pylint: disable=too-many-statement
             "Third party authentication is required to login. Username and password were received instead."
         )
     possibly_authenticated_user = None
+    user = None
     try:
         if third_party_auth_requested and not first_party_auth_requested:
             # The user has already authenticated via third-party auth and has not
@@ -681,10 +682,13 @@ def login_user(request, api_version="v1"):  # pylint: disable=too-many-statement
         error_code = response_content.get("error_code")
         if error_code:
             set_custom_attribute("login_error_code", error_code)
-        email_or_username_key = "email" if api_version == API_V1 else "email_or_username"
-        email_or_username = request.POST.get(email_or_username_key, None)
-        email_or_username = possibly_authenticated_user.email if possibly_authenticated_user else email_or_username
-        response_content["email"] = email_or_username
+        if error_code == "inactive-user" and user:
+            response_content["email"] = user.email
+        else:
+            email_or_username = request.POST.get("email") or request.POST.get("email_or_username")
+            if possibly_authenticated_user:
+                email_or_username = possibly_authenticated_user.email
+            response_content["email"] = email_or_username
     except VulnerablePasswordError as error:
         response_content = error.get_response()
         log.exception(response_content)

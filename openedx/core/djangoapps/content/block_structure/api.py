@@ -3,11 +3,23 @@ Higher order functions built on the BlockStructureManager to interact with a dja
 """
 
 
+from uuid import uuid4
+
 from django.core.cache import cache
 
 from xmodule.modulestore.django import modulestore
 
 from .manager import BlockStructureManager
+
+BLOCK_STRUCTURE_VERSION_KEY = 'block_structure_version:{}'
+
+
+def get_block_structure_version(course_key):
+    """
+    Returns the current block structure version for the given course.
+    This version changes each time the block structure cache is rebuilt.
+    """
+    return cache.get(BLOCK_STRUCTURE_VERSION_KEY.format(course_key), '')
 
 
 def get_course_in_cache(course_key):
@@ -29,7 +41,8 @@ def update_course_in_cache(course_key):
     block_structure.updated_collected function that updates the block
     structure in the cache for the given course_key.
     """
-    return get_block_structure_manager(course_key).update_collected_if_needed()
+    get_block_structure_manager(course_key).update_collected_if_needed()
+    cache.set(BLOCK_STRUCTURE_VERSION_KEY.format(course_key), str(uuid4()), timeout=None)
 
 
 def clear_course_from_cache(course_key):
